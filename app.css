@@ -257,3 +257,14 @@ th[data-sort]:focus-visible{outline:2px solid var(--primary,#2563eb);outline-off
 .board-tile:hover{border-color:#93b4ed;background:#f8fbff}
 @media(max-width:760px){.calendar-toolbar{align-items:flex-start;flex-wrap:wrap}.calendar-toolbar h3{order:-1;width:100%}.calendar-grid{grid-template-columns:28px repeat(7,minmax(42px,1fr))}.calendar-day{min-height:58px;padding:3px}.calendar-views{width:100%;overflow:auto}.calendar-views .btn{white-space:nowrap;padding:6px 8px}}
 @media(max-width:760px){.language-control span{display:none}.language-control select{min-width:82px;width:82px;padding:7px 5px}}
+
+/* ---- Анимации входа ---- */
+.login-screen { position: relative; }
+@keyframes ilm-shake { 10%,90%{transform:translateX(-2px)} 20%,80%{transform:translateX(4px)} 30%,50%,70%{transform:translateX(-8px)} 40%,60%{transform:translateX(8px)} }
+.login-card.shake { animation: ilm-shake .5s cubic-bezier(.36,.07,.19,.97) both; }
+.login-card.shake input { border-color: #dc2626; }
+@keyframes ilm-pop { 0%{transform:scale(1);opacity:1} 35%{transform:scale(1.03)} 100%{transform:scale(.9);opacity:0} }
+.login-card.success { animation: ilm-pop .55s ease forwards; }
+.login-ok { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:5; pointer-events:none; }
+.login-ok-circle { width:94px; height:94px; border-radius:50%; background:#16a34a; color:#fff; font-size:48px; line-height:1; display:flex; align-items:center; justify-content:center; box-shadow:0 12px 34px rgba(22,163,74,.45); animation: ilm-ok-pop .55s cubic-bezier(.2,.8,.2,1.25) both; }
+@keyframes ilm-ok-pop { 0%{transform:scale(0);opacity:0} 60%{transform:scale(1.18);opacity:1} 100%{transform:scale(1);opacity:1} }

@@ -1305,29 +1305,48 @@
     $("#app").classList.remove("hidden");
     render();
   }
+  function loginShake() {
+    const card = $("#loginForm");
+    if (!card) return;
+    card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+  }
+  function loginSuccess(done) {
+    const screen = $("#login"), card = $("#loginForm");
+    if (!screen || !card) { done(); return; }
+    const ok = document.createElement("div");
+    ok.className = "login-ok";
+    ok.innerHTML = '<div class="login-ok-circle">✓</div>';
+    screen.appendChild(ok);
+    card.classList.add("success");
+    setTimeout(function () {
+      done();
+      try { ok.remove(); } catch (e) {}
+      card.classList.remove("success");
+    }, 850);
+  }
 
   $("#loginForm").onsubmit = async function (e) {
     e.preventDefault();
     const u = $("#loginUser").value.trim(), p = $("#loginPass").value;
     const err = $("#loginErr"); err.textContent = "";
-    if (!u || !p) { err.textContent = "Введите логин и пароль"; return; }
+    if (!u || !p) { err.textContent = "Введите логин и пароль"; loginShake(); return; }
     if (SB) {
       const btn = this.querySelector("button[type=submit]");
       btn.disabled = true; btn.textContent = "Вход…";
       try {
         const r = await SB.auth.signInWithPassword({ email: u, password: p });
-        if (r.error) { err.textContent = "Неверный E-mail или пароль"; return; }
+        if (r.error) { err.textContent = "Неверный E-mail или пароль"; loginShake(); return; }
         applyUser(r.data.user);
         await loadAll();
-        showApp();
+        loginSuccess(showApp);
       } catch (ex) {
-        err.textContent = "Ошибка подключения: " + (ex.message || ex);
+        err.textContent = "Ошибка подключения: " + (ex.message || ex); loginShake();
       } finally { btn.disabled = false; btn.textContent = "Вход"; }
       return;
     }
-    if (p.length < 3) { err.textContent = "Неверный логин или пароль"; return; }
+    if (p.length < 3) { err.textContent = "Неверный логин или пароль"; loginShake(); return; }
     localStorage.setItem("ilmcrm.auth", "1");
-    showApp();
+    loginSuccess(showApp);
   };
 
   initApp();
