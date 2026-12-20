@@ -665,7 +665,21 @@
 
   /* ------------ Custom sections ------------ */
   function homeSection() {
-    return '<h2 class="home-title">УЦ \"Илм-Омуз\"</h2><div class="card"><div class="card-head"><h3>Информация о системе....</h3></div><div class="card-body"></div></div>';
+    const st = DB.students || [], gr = DB.groups || [];
+    const debtors = st.filter(function (s) { return Number(s.balance) < 0; });
+    const debtSum = debtors.reduce(function (a, s) { return a + Math.abs(Number(s.balance) || 0); }, 0);
+    const posSum = st.reduce(function (a, s) { return a + Math.max(0, Number(s.balance) || 0); }, 0);
+    const active = st.filter(function (s) { return s.status === "Активен"; }).length;
+    const byGroup = gr.map(function (g) { return [g.name, st.filter(function (s) { return s.groupId === g.code; }).length]; }).slice(0, 8);
+    let html = '<h2 class="home-title">УЦ «Илм-Омуз»</h2>';
+    html += '<div class="kpi-grid">' +
+      kpi("👥", st.length, "Студентов", active + " активных", "") +
+      kpi("🎓", gr.length, "Групп", "", "") +
+      kpi("⚠️", debtors.length, "Должников", money(debtSum), "") +
+      kpi("💰", money(posSum), "Общий баланс", "", "") +
+      "</div>";
+    html += '<div class="card"><div class="card-head"><h3>Студенты по группам</h3></div><div class="card-body">' + (byGroup.length ? bars(byGroup) : '<p class="muted">Нет данных</p>') + "</div></div>";
+    return html;
   }
   function kpi(icon, val, label, sub, dir) {
     return '<div class="kpi"><div class="kpi-icon">' + icon + '</div><div><b>' + val + "</b><span>" + esc(label) + '</span><br><small class="' + dir + '">' + esc(sub) + "</small></div></div>";
@@ -760,11 +774,31 @@
   }
 
   function statisticsSection() {
-    return '<div class="card"><div class="toolbar"><div class="filter-inline">' + selectHtml("course", "Выберите курс", courseOpts()) + selectHtml("level", "Выберите уровень", levelOpts()) + "</div></div></div>";
+    const fc = state.filters.course, fl = state.filters.level;
+    const gr = (DB.groups || []).filter(function (g) { return (!fc || g.course === fc) && (!fl || g.level === fl); });
+    const codes = {}; gr.forEach(function (g) { codes[g.code] = 1; });
+    const st = (DB.students || []).filter(function (s) { return codes[s.groupId]; });
+    const debtors = st.filter(function (s) { return Number(s.balance) < 0; }).length;
+    const balSum = st.reduce(function (a, s) { return a + (Number(s.balance) || 0); }, 0);
+    const byGroup = gr.map(function (g) { return [g.name, st.filter(function (s) { return s.groupId === g.code; }).length]; }).slice(0, 10);
+    let html = '<div class="card"><div class="toolbar"><div class="filter-inline">' + selectHtml("course", "Выберите курс", courseOpts()) + selectHtml("level", "Выберите уровень", levelOpts()) + "</div></div></div>";
+    html += '<div class="kpi-grid">' +
+      kpi("👥", st.length, "Студентов", "", "") +
+      kpi("🎓", gr.length, "Групп", "", "") +
+      kpi("⚠️", debtors, "Должников", "", "") +
+      kpi("💰", money(balSum), "Баланс", "", "") +
+      "</div>";
+    html += '<div class="card"><div class="card-head"><h3>Студенты по группам</h3></div><div class="card-body">' + (byGroup.length ? bars(byGroup) : '<p class="muted">Нет данных</p>') + "</div></div>";
+    return html;
   }
 
   function graphicsSection() {
-    return "";
+    const st = DB.students || [], gr = DB.groups || [];
+    const byGroup = gr.map(function (g) { return [g.name, st.filter(function (s) { return s.groupId === g.code; }).length]; }).slice(0, 10);
+    const statuses = ["Активен", "Заморожен", "Выпущен"];
+    const byStatus = statuses.map(function (sName) { return [sName, st.filter(function (s) { return s.status === sName; }).length]; });
+    return '<div class="card"><div class="card-head"><h3>Студенты по группам</h3></div><div class="card-body">' + (byGroup.length ? bars(byGroup) : '<p class="muted">Нет данных</p>') + "</div></div>" +
+      '<div class="card"><div class="card-head"><h3>Студенты по статусу</h3></div><div class="card-body">' + (st.length ? bars(byStatus) : '<p class="muted">Нет данных</p>') + "</div></div>";
   }
 
   const REPORTS = [
@@ -776,7 +810,9 @@
     { id: "stock", title: "Остатки на складе", desc: "Количество и стоимость товаров на складе." }
   ];
   function reportsSection() {
-    return "";
+    return '<div class="report-grid">' + REPORTS.map(function (r) {
+      return '<div class="report-card" data-report="' + r.id + '"><b>' + esc(r.title) + "</b><p>" + esc(r.desc) + "</p></div>";
+    }).join("") + "</div>";
   }
   function openReport(id) {
     const rep = REPORTS.find(function (r) { return r.id === id; });
