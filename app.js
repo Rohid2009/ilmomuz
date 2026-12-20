@@ -545,6 +545,38 @@
     }
     return esc(v == null || v === "" ? "—" : v);
   }
+  function cellText(r, col) {
+    const v = col.calc ? col.calc(r) : r[col.k];
+    if (col.type === "money" || col.type === "sum" || col.type === "num") return Number(v) || 0;
+    return v == null ? "" : String(v);
+  }
+  function exportList(key) {
+    const cfg = SECTIONS[key];
+    if (!cfg) return;
+    let all = cfg.rows();
+    if (cfg.allOperations && state.showAllOperations) {
+      all = all.concat(DB.cashOperations.map(function (r) {
+        return { id: r.id, group: "", date: r.date, fio: "", type: r.opType, account: r.article, debit: r.debit, credit: r.credit, balance: r.balance, status: r.status, branch: r.branch, basis: r.basis, acceptedBy: r.createdBy };
+      }));
+    }
+    let rows = filterRows(all, cfg);
+    if (state.localQuery) {
+      const q = state.localQuery.toLowerCase();
+      rows = rows.filter(function (r) { return Object.keys(r).some(function (k) { return String(r[k]).toLowerCase().indexOf(q) !== -1; }); });
+    }
+    const sep = ";";
+    function cell(x) { let s = String(x == null ? "" : x); return /["\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+    const head = cfg.cols.map(function (c) { return cell(c.l); }).join(sep);
+    const body = rows.map(function (r) { return cfg.cols.map(function (c) { return cell(cellText(r, c)); }).join(sep); }).join("\r\n");
+    const csv = "\ufeff" + head + "\r\n" + body;
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = (getTitle(key) || key) + " " + today().replace(/\./g, "-") + ".csv";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { try { a.remove(); URL.revokeObjectURL(url); } catch (e) {} }, 100);
+    toast("Экспортировано: " + rows.length + " записей");
+  }
 
   function optList(f, rows) {
     let opts;
@@ -592,6 +624,7 @@
     html += '<div class="spacer"></div>';
     if (!cfg.noSearch) html += '<input type="text" data-local-search placeholder="Поиск..." value="' + esc(state.localQuery || "") + '" style="width:170px">';
     html += '<select data-length>' + [30, 100, 300, 500, 1000].map(function (n) { return '<option value="' + n + '"' + (Number(state.pageLength) === n ? " selected" : "") + ">" + n + "</option>"; }).join("") + "</select>";
+    html += '<button class="btn" data-export="' + key + '" title="Скачать в Excel">&#11015; Excel</button>';
     if (!cfg.noAdd) html += '<button class="btn primary" data-add="' + key + '">&#65291; ' + esc(cfg.addLabel || "\u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c") + "</button>";
     html += "</div>";
 
@@ -688,6 +721,7 @@
       kpi("💰", money(posSum), "Общий баланс", "", "") +
       "</div>";
     html += '<div class="card"><div class="card-head"><h3>Студенты по группам</h3></div><div class="card-body">' + (byGroup.length ? bars(byGroup) : '<p class="muted">Нет данных</p>') + "</div></div>";
+    html += '<div class="card"><div class="card-head"><h3>О системе</h3></div><div class="card-body"><p class="muted">Ilm Omuz — система управления учебным центром: студенты, группы, расписание, платежи, склад и задачи. Версия 1.0.</p></div></div>';
     return html;
   }
   function kpi(icon, val, label, sub, dir) {
@@ -958,6 +992,7 @@
       el.onclick = function () { const row = DB.payments.find(function (p) { return Number(p.id) === Number(el.dataset.printPayment); }); if (row) printPaymentReceipt(row); };
     });
     $$("[data-add]", page).forEach(function (el) { el.onclick = function () { openForm(el.dataset.add); }; });
+    $$("[data-export]", page).forEach(function (el) { el.onclick = function () { exportList(el.dataset.export); }; });
     $$("[data-edit]", page).forEach(function (el) { el.onclick = function () { openForm(el.dataset.edit, Number(el.dataset.id)); }; });
     $$("[data-del]", page).forEach(function (el) { el.onclick = function () { confirmDelete(el.dataset.del, Number(el.dataset.id)); }; });
     if (key === "schedule") bindSchedule();
