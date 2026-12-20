@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ilm Omuz — учебный центр</title>
+<meta name="description" content="Ilm Omuz — система управления учебным центром: студенты, группы, расписание занятий, платежи, СМС-оповещения, задачи сотрудников и склад.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://ilmomuz.com/">
+<meta name="theme-color" content="#2563eb">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ilm Omuz — учебный центр">
+<meta property="og:description" content="Система управления учебным центром: студенты, группы, расписание, платежи, СМС-оповещения и склад.">
+<meta property="og:url" content="https://ilmomuz.com/">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Ilm Omuz">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="login" class="login-screen">
+  <form class="login-card" id="loginForm">
+    <div class="login-logo">Ilm<span> Omuz</span></div>
+    <p class="login-sub">Система управления учебным центром</p>
+    <label>E-mail (логин)<input id="loginUser" type="text" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+    <label>Пароль<input id="loginPass" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary block" type="submit">Вход</button>
+    <p id="loginErr" class="login-err"></p>
+    <p class="login-hint" id="loginHint">Демо-доступ: <b>admin</b> / <b>admin</b></p>
+  </form>
+  <form class="login-card hidden" id="recoveryForm">
+    <div class="login-logo">Ilm<span> Omuz</span></div>
+    <p class="login-sub">Установите новый пароль</p>
+    <label>Новый пароль<input id="recoveryPass" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Повторите пароль<input id="recoveryPassConfirm" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="btn primary block" type="submit">Сохранить пароль</button>
+    <p id="recoveryErr" class="login-err"></p>
+  </form>
+</div>
+
+<div id="app" class="layout hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-user">
+      <button class="avatar" data-go="profile" title="Профиль">ИМ</button>
+      <div class="side-user-info">
+        <b>Иванова Мария</b>
+        <span>Директор</span>
+      </div>
+    </div>
+    <nav class="side-nav" id="sideNav"></nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn" id="menuBtn" title="Меню">☰</button>
+      <div class="top-search"><input id="globalSearch" type="search" placeholder="Найти ученика/студента, опекуна" autocomplete="off"></div>
+      <div class="top-actions">
+        <label class="language-control"><span>Язык</span>
+          <select id="languageSelect" aria-label="Язык интерфейса">
+            <option value="ru">Русский</option>
+            <option value="tg">Тоҷикӣ</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <div class="dropdown">
+          <button class="icon-btn" id="btnMsg" title="Сообщения">✉<span class="badge">6</span></button>
+          <div class="drop-menu" id="msgMenu"></div>
+        </div>
+        <div class="dropdown">
+          <button class="icon-btn" id="btnNotif" title="Уведомления">🔔<span class="badge">5</span></button>
+          <div class="drop-menu" id="notifMenu"></div>
+        </div>
+        <div class="dropdown">
+          <button class="top-user" id="btnUser">Иванова Мария ▾</button>
+          <div class="drop-menu" id="userMenu">
+            <a data-go="profile">Профиль</a>
+            <a href="#" id="mailBtn">Почта</a>
+            <a id="logoutBtn">Выход</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <h1 id="pageTitle">Главная</h1>
+        <div class="crumbs"><a data-go="home">Главная</a><span>/</span><b id="crumbTitle">Главная</b></div>
+      </div>
+      <div id="page"></div>
+    </main>
+  </div>
+  <div class="overlay" id="overlay"></div>
+</div>
+
+<div class="modal-wrap hidden" id="modalWrap">
+  <div class="modal" id="modal">
+    <div class="modal-head"><h3 id="modalTitle"></h3><button class="icon-btn" id="modalClose">✕</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="data.js"></script>
+<script src="app.js?v=6"></script>
+<script src="i18n.js?v=2"></script>
+</body>
+</html>
