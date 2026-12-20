@@ -1388,5 +1388,22 @@
     loginSuccess(showApp);
   };
 
+  /* ------------ Тёмный режим ------------ */
+  const THEME_KEY = "ilmcrm.theme";
+  function applyTheme(dark) {
+    document.body.classList.toggle("dark", !!dark);
+    const b = $("#themeBtn");
+    if (b) { b.textContent = dark ? "☀️" : "🌙"; b.title = dark ? "Светлый режим" : "Тёмный режим"; b.setAttribute("aria-label", b.title); }
+  }
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
+  applyTheme(savedTheme === "dark");
+  const themeBtn = $("#themeBtn");
+  if (themeBtn) themeBtn.onclick = function () {
+    const dark = !document.body.classList.contains("dark");
+    applyTheme(dark);
+    try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (e) {}
+  };
+
   initApp();
 })();
