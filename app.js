@@ -22,7 +22,10 @@
   async function loadAll() {
     if (!SB) return;
     const res = await Promise.all(TABLES.map(function (t) { return SB.from(t).select("*").order("id", { ascending: true }); }));
-    res.forEach(function (r, i) { if (r.error) throw r.error; DB[TABLES[i]] = r.data || []; });
+    res.forEach(function (r, i) {
+      if (r.error) { console.error("Загрузка «" + TABLES[i] + "»:", r.error.message || r.error); DB[TABLES[i]] = []; return; }
+      DB[TABLES[i]] = r.data || [];
+    });
     await migrateLocalBoards();
   }
   /* Доски, созданные раньше только в этом браузере, переносятся в базу один раз. */
