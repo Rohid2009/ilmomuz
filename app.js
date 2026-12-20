@@ -504,6 +504,10 @@
     $("#msgMenu").innerHTML = msgs.length ? msgs.map(function (m) {
       return '<div class="drop-item"><b>' + esc(m.from) + " · " + esc(m.subject) + "</b><span>" + esc(m.text) + " · " + esc(m.time) + "</span></div>";
     }).join("") : '<div class="drop-item"><span class="muted">Нет сообщений</span></div>';
+    const nb = $("#btnNotif .badge"), mb = $("#btnMsg .badge");
+    const unread = notifs.filter(function (n) { return n.unread; }).length;
+    if (nb) { nb.textContent = unread || ""; nb.style.display = unread ? "" : "none"; }
+    if (mb) { mb.textContent = msgs.length || ""; mb.style.display = msgs.length ? "" : "none"; }
   }
 
   /* ------------ Generic helpers ------------ */
