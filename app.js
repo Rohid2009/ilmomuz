@@ -493,12 +493,14 @@
   }
 
   function renderMenus() {
-    $("#notifMenu").innerHTML = DB.notifications.map(function (n) {
+    const notifs = SB ? [] : DB.notifications;
+    const msgs = SB ? [] : DB.messages;
+    $("#notifMenu").innerHTML = notifs.length ? notifs.map(function (n) {
       return '<div class="drop-item' + (n.unread ? " unread" : "") + '"><b>' + esc(n.title) + '</b><span>' + esc(n.text) + " · " + esc(n.time) + "</span></div>";
-    }).join("");
-    $("#msgMenu").innerHTML = DB.messages.map(function (m) {
+    }).join("") : '<div class="drop-item"><span class="muted">Нет уведомлений</span></div>';
+    $("#msgMenu").innerHTML = msgs.length ? msgs.map(function (m) {
       return '<div class="drop-item"><b>' + esc(m.from) + " · " + esc(m.subject) + "</b><span>" + esc(m.text) + " · " + esc(m.time) + "</span></div>";
-    }).join("");
+    }).join("") : '<div class="drop-item"><span class="muted">Нет сообщений</span></div>';
   }
 
   /* ------------ Generic helpers ------------ */
